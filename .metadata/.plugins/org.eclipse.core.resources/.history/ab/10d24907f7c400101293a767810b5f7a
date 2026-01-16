@@ -1,0 +1,12 @@
+<%@ page pageEncoding="utf-8"%>
+<h5 class="text-primary border-bottom pb-2">DANH MỤC</h5>
+<ul class="list-group list-group-flush">
+	<li class="list-group-item"><a href="" class="text-decoration-none">Đồng hồ đeo tay</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Máy tính xách tay</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Máy ảnh</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Điện thoại</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Nước hoa</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Nữ trang</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Nón thời trang</a></li>
+	<li class="list-group-item"><a href="" class="text-decoration-none">Túi xách du lịch</a></li>
+</ul>

@@ -1,0 +1,32 @@
+package com.asm.entity.dao;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.asm.entity.UserRoles; // Import UserRoles
+import com.asm.entity.Users;
+
+public interface UsersDAO extends JpaRepository<Users, String> {
+    
+    /**
+     * Phương thức tự động: Tìm Users theo username. 
+     * Tương đương với @Query("SELECT u FROM Users u WHERE u.username = ?1").
+     */
+    Users findByUsername(String username);
+    
+    /**
+     * Phương thức tự động: Kiểm tra sự tồn tại của username. (Hữu ích cho đăng ký)
+     */
+    boolean existsByUsername(String username);
+
+    /**
+     * Truy vấn tùy chỉnh: Lấy đối tượng UserRoles (vai trò) của User dựa trên ID của User.
+     * Cần đảm bảo kiểu trả về là UserRoles, không phải Users.
+     * @param usersIdByUserName (thực chất là userId)
+     * @return UserRoles
+     */
+    @Query("SELECT u.userRole FROM Users u WHERE u.userId = ?1")
+    UserRoles findRoleByUserId(String usersIdByUserName);
+    
+    // Lưu ý: Đã loại bỏ findByUserIdByUsername vì nó bị trùng lặp.
+}

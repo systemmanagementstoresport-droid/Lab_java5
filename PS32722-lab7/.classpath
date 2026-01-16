@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="lab7 (1)_update/src/main/java"/>
+	<classpathentry kind="src" path="lab7 (1)_update/src/test/java"/>
+	<classpathentry kind="output" path="lab7 (1)_update/target/classes"/>
+</classpath>

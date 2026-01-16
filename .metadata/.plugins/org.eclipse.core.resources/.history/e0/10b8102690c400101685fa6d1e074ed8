@@ -1,0 +1,196 @@
+package com.asm.controller;
+
+import java.util.Date;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; // Cần import BCryptPasswordEncoder
+import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.asm.entity.Customers;
+import com.asm.entity.UserRoles;
+import com.asm.entity.Users;
+import com.asm.entity.dao.CustomersDAO;
+import com.asm.entity.dao.UsersDAO;
+import com.asm.services.MailService;
+import com.asm.utils.UtilsXoaDau;
+
+import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
+
+@Controller
+@RequestMapping("app/user")
+public class AccountController {
+	@Autowired
+	CustomersDAO customersDAO;
+	@Autowired
+	UsersDAO usersDAO;
+	@Autowired
+	private MailService mailer;
+	
+	@Autowired
+	private BCryptPasswordEncoder passwordEncoder;
+
+	@GetMapping("/account/register")
+	public String form(@ModelAttribute("customer") Customers cus) {
+		return "user/register";
+	}
+
+	@RequestMapping("/account/save")
+	public String save(@Valid @ModelAttribute("customer") Customers cus, BindingResult errors,
+			RedirectAttributes redirectAttributes) {
+		
+		// Tính toán Username và Password dự kiến (cần thiết cho kiểm tra trùng lặp)
+		String rawUsername = cus.getLastName() + cus.getFirstName();
+		String userName = UtilsXoaDau.XoaDauVaKhoangTrang(rawUsername.toLowerCase());
+		String rawPassword = "pass_" + cus.getFirstName(); 
+		String passwordUser = UtilsXoaDau.XoaDauVaKhoangTrang(rawPassword.toLowerCase());
+
+		// 1. KIỂM TRA LỖI VALIDATION CƠ BẢN
+		if (errors.hasErrors()) {
+			redirectAttributes.addFlashAttribute("message", "Đăng ký thất bại: Vui lòng sửa các lỗi bắt buộc.");
+			return "user/register";
+		}
+		
+		// --- BẮT ĐẦU KIỂM TRA TRÙNG LẶP (CUSTOM VALIDATION) ---
+		boolean hasDuplicateError = false;
+
+		// 2. KIỂM TRA TRÙNG LẶP EMAIL
+		if (customersDAO.existsByEmail(cus.getEmail())) {
+			errors.rejectValue("email", "duplicate.customer.email", "Email này đã được sử dụng. Vui lòng chọn email khác.");
+			hasDuplicateError = true;
+		}
+
+		// 3. KIỂM TRA TRÙNG LẶP USERNAME
+		if (usersDAO.existsByUsername(userName)) {
+			errors.rejectValue("firstName", "duplicate.customer.username", "Tên đăng nhập tự động tạo ('" + userName + "') đã tồn tại. Vui lòng thay đổi Họ hoặc Tên.");
+			hasDuplicateError = true;
+		}
+
+		// 4. TRẢ VỀ FORM NẾU CÓ BẤT KỲ LỖI TÙY CHỈNH NÀO
+		if (hasDuplicateError) {
+			redirectAttributes.addFlashAttribute("message", "Đăng ký thất bại do Email hoặc Tên đăng nhập đã bị trùng.");
+			return "user/register";
+		}
+		// --- KẾT THÚC KIỂM TRA TRÙNG LẶP ---
+		
+		// 5. TIẾN HÀNH LƯU DỮ LIỆU MỚI
+		
+		Users user = new Users();
+		String userID = "user" + (usersDAO.count() + 1); 
+		user.setUserId(userID);
+		user.setUsername(userName);
+		
+		// MÃ HÓA MẬT KHẨU GỐC TRƯỚC KHI LƯU VÀO DATABASE
+		String encodedPassword = passwordEncoder.encode(passwordUser);
+		user.setPasswordUser(encodedPassword);
+
+		// Tạo một role mặc định
+		UserRoles role = new UserRoles();
+		role.setRoleId(1);
+		user.setUserRole(role);
+		usersDAO.save(user);
+
+		// Lưu thông tin Customer
+		cus.setUser(user);
+		cus.setDateSignUp(new Date());
+		cus.setActive(true);
+		customersDAO.save(cus);
+
+		// 6. THÔNG BÁO THÀNH CÔNG VÀ GỬI EMAIL
+		redirectAttributes.addFlashAttribute("message", "Đăng ký thành công! Vui lòng kiểm tra hộp thư của bạn để nhận thông tin tài khoản và mật khẩu tạm thời.");
+		
+		String body = String.format(
+				"""
+										<!DOCTYPE html>
+										<html lang="en">
+										<head>
+						<meta charset="UTF-8">
+										    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+										    <link href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+										    <title>Email Template</title>
+										    <style>
+										    body{
+										            background-color: #fefefe;
+										    }
+
+										        .email-container {
+										            max-width: 600px;
+										            margin: auto;
+										            padding: 20px;
+										            border: 1px solid #ddd;
+										            border-radius: 5px;
+										            font-family: Arial, sans-serif;
+										            background-color: #fff;
+										        }
+										        .email-header {
+										            text-align: center;
+										            padding-bottom: 5px;
+										        }
+										        .email-header img {
+										            max-width: 300px;
+										        }
+										        .email-content {
+										            text-align: left;
+										        }
+										        .email-content h2 {
+										            color: #333;
+										        }
+										        .email-footer {
+										            text-align: center;
+										            padding-top: 20px;
+										            font-size: 12px;
+										            color: #777;
+										        }
+										    </style>
+										</head>
+										<body>
+										    <div class="email-container">
+										        <div class="email-header">
+										            <img src="https://i.pinimg.com/236x/43/f1/09/43f1099f0b25fec574eb9948e8d8a8b1.jpg" alt="Logo">
+										            <h2>WELCOME TO ORGANIC STORE</h2>
+										        </div>
+										        <div class="email-content">
+										            <p>Thank you for registering, <strong>%s %s</strong>!</p>
+										            <ul>
+										                <li><strong>Username:</strong> %s</li>
+										                <li><strong>Password:</strong> %s</li>
+										            </ul>
+										            <p>We are excited to have you on board. Here’s what you can expect from our service:</p>
+										            <ul>
+										                <li>Exclusive offers and discounts.</li>
+										                <li>Regular updates on our latest products.</li>
+										                <li>Personalized recommendations.</li>
+										            </ul>
+										            <p>If you have any questions, feel free to contact our support team.</p>
+										            <p>Best regards,<br>The Organic Store Team</p>
+										        </div>
+										        <div class="email-footer">
+										            <p>123 Organic Street, Healthy City, Freshland 45678</p>
+										            <p>&copy; 2024 Organic Store. All rights reserved.</p>
+										        </div>
+										    </div>
+										</body>
+										</html>
+										""",
+				cus.getLastName(), // Tham số 1: %s
+				cus.getFirstName(), // Tham số 2: %s
+				userName, // Tham số 3: %s (Tên đăng nhập)
+				passwordUser // Tham số 4: %s (Mật khẩu GỐC)
+				);
+		String email = cus.getEmail();
+		try {
+			mailer.send(email, "WELCOME TO OGANIC STRORE", body);
+			return "redirect:/app/user/account/register";
+		} catch (MessagingException e) {
+			redirectAttributes.addFlashAttribute("message", "Lỗi khi gửi email xác nhận. Tài khoản đã được tạo nhưng có thể email không tới: " + e.getMessage());
+			return "redirect:/app/user/account/register";
+		}
+
+	}
+
+}

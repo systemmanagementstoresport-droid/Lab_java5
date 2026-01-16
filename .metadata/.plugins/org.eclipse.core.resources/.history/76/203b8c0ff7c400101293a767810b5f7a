@@ -1,0 +1,4 @@
+<%@ page pageEncoding="utf-8"%>
+<footer class="mt-4 p-3 bg-light border-top text-center">
+	<p class="m-0 text-muted">FPT Polytechnic &copy; 2021. All rights reserved.</p>
+</footer>

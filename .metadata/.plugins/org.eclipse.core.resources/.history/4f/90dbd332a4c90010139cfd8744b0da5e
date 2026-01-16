@@ -1,0 +1,73 @@
+package com.asm.entity;
+
+import java.util.Date;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data // Tạo getters, setters, equals, hashCode, toString
+@AllArgsConstructor // Tạo constructor với tất cả các tham số
+@NoArgsConstructor // Tạo constructor không tham số
+@Entity
+@Table(name = "Employees")
+public class Employees {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "employee_id")
+	private int employeeId;
+
+	@OneToOne
+	@JoinColumn(name = "users_id_employee", nullable = false)
+	private Users user;
+
+	@NotEmpty(message = "{NotEmpty.employees_form.firstName}")
+	@Column(name = "first_name_employee", nullable = false, length = 255)
+	private String firstName;
+
+	@NotEmpty(message = "{NotEmpty.employees_form.lastName}")
+	@Column(name = "last_name_employee", nullable = false, length = 255)
+	private String lastName;
+
+	@NotEmpty(message = "{NotEmpty.employees_form.email}")
+	@Email(message = "{Email.employees_form.email}")
+	@Column(name = "email_employee", nullable = false, length = 255)
+	private String email;
+
+	@NotEmpty(message = "{NotEmpty.employees_form.phoneNumber}")
+	@Size(max = 50, message = "{Size.employees_form.phoneNumber}")
+	@Column(name = "phone_number_employee", nullable = false, length = 50)
+	private String phoneNumber;
+
+	@NotEmpty(message = "{NotEmpty.employees_form.address}")
+	@Size(max = 255, message = "{Size.employees_form.address}")
+	@Column(name = "address_employee", nullable = false, length = 255)
+	private String address;
+
+	@Column(name = "picture_employee", length = 255)
+	private String picture;
+
+	@NotNull(message = "{NotNull.employees_form.dateOfBirth}")
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column(name = "date_of_birth_employee", nullable = false)
+	private Date dateOfBirth;
+
+	@NotNull(message = "{NotNull.employees_form.gender}")
+	@Column(name = "genders_employee", nullable = false)
+	private boolean gender;
+
+	@Column(name = "is_active__employee", nullable = false)
+	private boolean isActive;
+	public boolean getIsActive() {
+	    return this.isActive;
+	}
+	// Toàn bộ getters, setters và constructors thủ công đã được xóa.
+	// Lombok sẽ tự động tạo chúng dựa trên các trường ở trên.
+}

@@ -1,0 +1,25 @@
+nav.home=Trang chủ
+nav.shop=Cửa hàng
+nav.contact=Liên hệ
+nav.address=Phố 123, New York
+nav.email=Email@Example.com
+nav.policy=Chính sách quyền riêng tư
+nav.term=Điều khoản sử dụng
+nav.sale=Bán hàng và hoàn tiền
+nav.edit=Chỉnh sửa hồ sơ
+nav.change=Đổi mật khẩu
+nav.admin=Kiểm soát của quản trị viên
+nav.logout=Đăng xuất
+nav.login=Đăng nhập
+nav.register=Đăng ký
+nav.forgot=Quên mật khẩu
+nav.history=Lịch sử đơn hàng
+# Notification lock for AccountController.java
+msg.registration.required.error=Registration failed: Please correct the required errors.
+msg.registration.duplicate.error=Registration failed due to duplicate email or username.
+msg.registration.success=Registration successful! Please check your inbox for temporary account and password information.
+msg.email.send.error=Error sending confirmation email. Account created but unable to send email to: {0}
+
+# Authentication error code (Used for <form:errors>)
+duplicate.customer.email=This email is already in use. Please select another email.
+duplicate.customer.username=Auto-generated username ('{0}') already exists. Please change First or Last name.

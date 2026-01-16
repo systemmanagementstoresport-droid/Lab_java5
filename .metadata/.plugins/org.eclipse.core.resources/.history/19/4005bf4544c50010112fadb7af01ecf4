@@ -1,0 +1,30 @@
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.asm.entity.Customers;
+import com.asm.entity.dao.CustomersDAO;
+
+@Service
+public class CustomerService {
+
+    @Autowired
+    CustomersDAO customersDAO;
+
+    public List<Customers> findAll() {
+        return customersDAO.findAll();
+    }
+
+    public Customers save(Customers customer) {
+        return customersDAO.save(customer);
+    }
+
+    public void delete(Integer id) {
+        customersDAO.deleteById(id);
+    }
+
+    public Customers findById(Integer id) {
+        return customersDAO.findById(id).orElse(null);
+    }
+}
